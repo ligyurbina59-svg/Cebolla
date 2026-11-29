@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05080f">
+<title>MN24 E-Sports OS</title>
+<style>
+:root{--bg:#05080f;--p:#0c1220;--line:#1e2a3d;--c:#22d3ee;--g:#4ade80;--m:#64748b;--t:#e2e8f0;--w:#fbbf24;--r:#f87171;--pu:#a78bfa;--or:#fb923c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--t);font:13px/1.4 system-ui,sans-serif;overflow:hidden}
+.app{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto}
+.hdr{padding:12px 14px;background:linear-gradient(160deg,#0f1c32,#05080f 75%);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;letter-spacing:1px;font-size:14px}.brand span{color:var(--c)}.brand small{display:block;font-size:9px;color:var(--m);font-weight:500}
+.clock{font-size:11px;color:var(--c);font-variant-numeric:tabular-nums}
+.dock{display:flex;gap:2px;overflow-x:auto;padding:6px 8px;border-bottom:1px solid var(--line);background:#080d16}
+.dock button{flex:0 0 auto;padding:8px 11px;border-radius:12px;border:1px solid var(--line);background:var(--p);color:var(--t);font-size:10px;font-weight:700}
+.dock button.on{border-color:var(--c);color:var(--c);background:#0a1a28}
+main{flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch}
+.panel{background:var(--p);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+h1{margin:0 0 6px;font-size:18px}h2{margin:0 0 8px;font-size:14px;color:var(--c)}
+.muted{color:var(--m);font-size:11px;line-height:1.45}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.card{background:#05080f;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;cursor:pointer}
+.card:active{border-color:var(--c);transform:scale(.98)}
+.card strong{display:block;font-size:12px}.card .sub{font-size:10px;color:var(--m);margin-top:4px}
+.card.live{border-color:#ef4444}
+button.btn{width:100%;padding:12px;border:0;border-radius:10px;font-weight:800;margin:4px 0;background:linear-gradient(135deg,#22d3ee,#6366f1);color:#031016}
+button.btn.sec{background:#152033;border:1px solid var(--line);color:var(--t);font-weight:600}
+button.btn.ok{background:linear-gradient(135deg,#4ade80,#16a34a);color:#031016}
+button.btn.warn{background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff}
+.row{display:flex;gap:6px}.row .btn{flex:1}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
+.item:last-child{border-bottom:0}
+.tag{font-size:9px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);color:var(--m);white-space:nowrap}
+.tag.ok{border-color:var(--g);color:var(--g)}.tag.live{border-color:var(--r);color:var(--r)}
+.tag.sim{border-color:var(--w);color:var(--w)}.tag.api{border-color:var(--pu);color:var(--pu)}
+.metric{text-align:center;background:#05080f;border:1px solid var(--line);border-radius:12px;padding:10px}
+.metric strong{display:block;font-size:18px;color:var(--c)}
+.metric span{font-size:9px;color:var(--m)}
+.match{border-left:3px solid var(--c);padding:8px 10px;margin:6px 0;background:#05080f;border-radius:0 10px 10px 0}
+.match.live{border-left-color:var(--r)}
+.bar{height:8px;background:#1e2a3d;border-radius:4px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#6366f1)}
+.timer{font-size:36px;font-weight:900;text-align:center;color:var(--c);font-variant-numeric:tabular-nums;margin:12px 0}
+.log{font-size:10px;background:#05080f;border:1px solid var(--line);border-radius:8px;padding:8px;max-height:90px;overflow:auto;color:#94a3b8;white-space:pre-wrap}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#05080f;color:var(--t);margin:4px 0}
+footer{font-size:9px;text-align:center;color:var(--m);padding:5px;border-top:1px solid var(--line)}
+.warn{font-size:10px;color:#fde68a;background:#1c1408;border:1px solid #a16207;border-radius:8px;padding:8px;line-height:1.4;margin:8px 0}
+@media(min-width:700px){.app{max-width:720px;border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <div class="brand"><span>MN24</span> E-SPORTS OS
+      <small>Shell competitivo · torneos · equipos · práctica · no SO real</small>
+    </div>
+    <div class="clock" id="clk">--:--</div>
+  </div>
+  <div class="dock" id="dock">
+    <button class="on" data-v="home">Home</button>
+    <button data-v="tour">Torneos</button>
+    <button data-v="team">Equipo</button>
+    <button data-v="match">Partidas</button>
+    <button data-v="stats">Stats</button>
+    <button data-v="practice">Práctica</button>
+    <button data-v="overlay">Overlay</button>
+    <button data-v="status">Estado</button>
+  </div>
+  <main id="main"></main>
+  <footer>MN24 E-Sports OS · APK + App Web · prototipo offline</footer>
+</div>
+<script>
+const KEY='mn24_esports_os_v1';
+const GAMES=['Valorant','LoL','CS2','Rocket League','FC 25','Mobile Legends','Free Fire','Otro'];
+const ROLES=['IGL','Entry','AWPer','Support','Flex','Coach','Analista','Sub'];
+const ST={
+  v:'home',
+  teamName:'MN24 Squad',
+  game:'Valorant',
+  players:[
+    {n:'Alpha',role:'IGL',rank:'Immortal'},
+    {n:'Bravo',role:'Entry',rank:'Ascendant'},
+    {n:'Charlie',role:'Support',rank:'Diamond'}
+  ],
+  tourneys:[
+    {id:1,name:'Open Cup Local',game:'Valorant',status:'open',prize:'$200'},
+    {id:2,name:'Campus League',game:'LoL',status:'live',prize:'Trofeo'},
+    {id:3,name:'Weekend Scrims',game:'CS2',status:'soon',prize:'—'}
+  ],
+  matches:[
+    {vs:'North Wolves',when:'Hoy 20:00',result:null,live:true},
+    {vs:'Pixel United',when:'Ayer',result:'W 13-9',live:false},
+    {vs:'Nova Nine',when:'Sáb',result:'L 10-13',live:false}
+  ],
+  stats:{wins:12,losses:5,scrims:28,hours:146},
+  practiceSec:0, practiceRun:false, notes:'', log:[]
+};
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem(KEY)||'{}');
+    if(s.teamName)ST.teamName=s.teamName;
+    if(s.game)ST.game=s.game;
+    if(s.players)ST.players=s.players;
+    if(s.notes!=null)ST.notes=s.notes;
+    if(s.stats)ST.stats=s.stats;
+  }catch(e){}
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify({
+    teamName:ST.teamName,game:ST.game,players:ST.players,notes:ST.notes,stats:ST.stats
+  }));}catch(e){}
+}
+function push(m){ST.log.unshift(new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+m);if(ST.log.length>30)ST.log.pop();}
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
+
+let _pt=null;
+function tickPractice(){
+  if(!ST.practiceRun)return;
+  ST.practiceSec++;
+  const t=$('ptimer');
+  if(t){
+    const m=String(Math.floor(ST.practiceSec/60)).padStart(2,'0');
+    const s=String(ST.practiceSec%60).padStart(2,'0');
+    t.textContent=m+':'+s;
+  }
+}
+
+function render(){
+  [...$('dock').children].forEach(b=>b.classList.toggle('on',b.dataset.v===ST.v));
+  const m=$('main'); m.innerHTML='';
+  const panel=()=>{const p=el('div','panel');m.appendChild(p);return p;};
+
+  if(ST.v==='home'){
+    const p=panel();
+    p.appendChild(el('h1',null,'E-Sports OS'));
+    p.appendChild(el('p','muted','Centro de control para equipo competitivo. No reemplaza un SO de PC ni anti-cheat de torneos oficiales.'));
+    const g=el('div','grid3');
+    [
+      [ST.stats.wins,'Victorias'],
+      [ST.stats.losses,'Derrotas'],
+      [ST.stats.scrims,'Scrims']
+    ].forEach(([v,l])=>{
+      const d=el('div','metric'); d.innerHTML='<strong>'+v+'</strong><span>'+l+'</span>'; g.appendChild(d);
+    });
+    p.appendChild(g);
+    p.appendChild(el('p','muted','Equipo: '+ST.teamName+' · Juego: '+ST.game));
+    const nav=el('div','grid');
+    [['🏆 Torneos','tour'],['👥 Equipo','team'],['⚔ Partidas','match'],['⏱ Práctica','practice']].forEach(([n,v])=>{
+      const c=el('div','card'); c.innerHTML='<strong>'+n+'</strong>'; c.onclick=()=>{ST.v=v;render();}; nav.appendChild(c);
+    });
+    p.appendChild(nav);
+    const live=ST.matches.find(x=>x.live);
+    if(live){
+      const box=el('div','match live');
+      box.innerHTML='<strong>LIVE · vs '+live.vs+'</strong><div class="muted">'+live.when+'</div>';
+      p.appendChild(box);
+    }
+  }
+
+  else if(ST.v==='tour'){
+    const p=panel();
+    p.appendChild(el('h2',null,'Torneos'));
+    p.appendChild(el('p','muted','Lista local de demostración. Inscripción real = plataformas oficiales (FACEIT, Challengermode, etc.).'));
+    ST.tourneys.forEach(t=>{
+      const c=el('div','card'+(t.status==='live'?' live':''));
+      const st=t.status==='live'?'EN CURSO':t.status==='open'?'Inscripción':'Próximo';
+      c.innerHTML='<strong>'+t.name+'</strong><div class="sub">'+t.game+' · '+st+' · '+t.prize+'</div>';
+      c.onclick=()=>alert(t.name+'\n'+t.game+'\nPremio: '+t.prize+'\n\nDemo local — no hay inscripción real.');
+      p.appendChild(c);
+    });
+    const add=el('button','btn sec','Añadir torneo local');
+    add.onclick=()=>{
+      const n=prompt('Nombre del torneo');
+      if(!n)return;
+      ST.tourneys.unshift({id:Date.now(),name:n,game:ST.game,status:'open',prize:'—'});
+      push('Torneo local: '+n); render();
+    };
+    p.appendChild(add);
+  }
+
+  else if(ST.v==='team'){
+    const p=panel();
+    p.appendChild(el('h2',null,'Equipo'));
+    const name=document.createElement('input'); name.value=ST.teamName; name.placeholder='Nombre del equipo';
+    const game=document.createElement('select');
+    GAMES.forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;if(g===ST.game)o.selected=true;game.appendChild(o);});
+    const saveBtn=el('button','btn ok','Guardar equipo');
+    saveBtn.onclick=()=>{ST.teamName=name.value.trim()||ST.teamName;ST.game=game.value;save();push('Equipo actualizado');render();};
+    p.appendChild(el('p','muted','Nombre')); p.appendChild(name);
+    p.appendChild(el('p','muted','Juego principal')); p.appendChild(game);
+    p.appendChild(saveBtn);
+    p.appendChild(el('h2',null,'Roster'));
+    ST.players.forEach((pl,i)=>{
+      const it=el('div','item');
+      it.innerHTML='<div><strong>'+pl.n+'</strong><div class="muted">'+pl.role+' · '+pl.rank+'</div></div>';
+      const rm=el('button','btn sec'); rm.textContent='Quitar'; rm.style.width='auto'; rm.style.padding='6px 10px';
+      rm.onclick=()=>{ST.players.splice(i,1);save();render();};
+      it.appendChild(rm); p.appendChild(it);
+    });
+    const add=el('button','btn sec','Añadir jugador');
+    add.onclick=()=>{
+      const n=prompt('Nick'); if(!n)return;
+      const role=prompt('Rol ('+ROLES.join('/')+')')||'Flex';
+      const rank=prompt('Rank')||'—';
+      ST.players.push({n:n.trim(),role,rank}); save(); render();
+    };
+    p.appendChild(add);
+  }
+
+  else if(ST.v==='match'){
+    const p=panel();
+    p.appendChild(el('h2',null,'Partidas'));
+    ST.matches.forEach(m=>{
+      const box=el('div','match'+(m.live?' live':''));
+      box.innerHTML='<strong>'+(m.live?'● LIVE ':'')+'vs '+m.vs+'</strong><div class="muted">'+m.when+(m.result?' · '+m.result:'')+'</div>';
+      p.appendChild(box);
+    });
+    const vs=document.createElement('input'); vs.placeholder='Rival';
+    const btn=el('button','btn','Registrar scrim / partida');
+    btn.onclick=()=>{
+      if(!vs.value.trim())return;
+      ST.matches.unshift({vs:vs.value.trim(),when:'Ahora',result:null,live:false});
+      ST.stats.scrims++; save(); vs.value=''; push('Partida vs '+ST.matches[0].vs); render();
+    };
+    const wr=el('div','row');
+    const w=el('button','btn ok','+ Victoria'); w.onclick=()=>{ST.stats.wins++;save();render();};
+    const l=el('button','btn warn','+ Derrota'); l.onclick=()=>{ST.stats.losses++;save();render();};
+    wr.appendChild(w); wr.appendChild(l);
+    p.appendChild(vs); p.appendChild(btn); p.appendChild(wr);
+  }
+
+  else if(ST.v==='stats'){
+    const p=panel();
+    p.appendChild(el('h2',null,'Estadísticas'));
+    const g=el('div','grid');
+    [
+      [ST.stats.wins,'Wins'],[ST.stats.losses,'Losses'],
+      [ST.stats.scrims,'Scrims'],[ST.stats.hours,'Horas']
+    ].forEach(([v,l])=>{
+      const d=el('div','metric'); d.innerHTML='<strong>'+v+'</strong><span>'+l+'</span>'; g.appendChild(d);
+    });
+    p.appendChild(g);
+    const wr=ST.stats.wins+ST.stats.losses;
+    const pct=wr?Math.round(100*ST.stats.wins/wr):0;
+    p.appendChild(el('p','muted','Winrate '+pct+'%'));
+    const bar=el('div','bar'); bar.innerHTML='<i style="width:'+pct+'%"></i>'; p.appendChild(bar);
+    const h=el('button','btn sec','+1 hora de práctica');
+    h.onclick=()=>{ST.stats.hours++;save();render();};
+    p.appendChild(h);
+  }
+
+  else if(ST.v==='practice'){
+    const p=panel();
+    p.appendChild(el('h2',null,'Sesión de práctica'));
+    const t=el('div','timer'); t.id='ptimer';
+    const m0=String(Math.floor(ST.practiceSec/60)).padStart(2,'0');
+    const s0=String(ST.practiceSec%60).padStart(2,'0');
+    t.textContent=m0+':'+s0;
+    p.appendChild(t);
+    const row=el('div','row');
+    const start=el('button','btn ok',ST.practiceRun?'Pausar':'Iniciar');
+    start.onclick=()=>{
+      ST.practiceRun=!ST.practiceRun;
+      if(ST.practiceRun){ if(!_pt)_pt=setInterval(tickPractice,1000); push('Práctica ON'); }
+      else { push('Práctica pausa'); }
+      render();
+    };
+    const reset=el('button','btn sec','Reset');
+    reset.onclick=()=>{ST.practiceRun=false;ST.practiceSec=0;render();};
+    row.appendChild(start); row.appendChild(reset); p.appendChild(row);
+    p.appendChild(el('p','muted','Rutina sugerida: aim 15m · VOD 20m · scrim review 15m'));
+    const ta=document.createElement('textarea'); ta.rows=4; ta.placeholder='Notas de práctica…'; ta.value=ST.notes||'';
+    const sv=el('button','btn sec','Guardar notas');
+    sv.onclick=()=>{ST.notes=ta.value;save();};
+    p.appendChild(ta); p.appendChild(sv);
+  }
+
+  else if(ST.v==='overlay'){
+    const p=panel();
+    p.appendChild(el('h2',null,'Overlay / stream'));
+    p.appendChild(el('p','muted','Textos listos para OBS (copiar). No es captura de juego ni anti-cheat.'));
+    const lines=[
+      ST.teamName+' · '+ST.game,
+      'Record '+ST.stats.wins+'-'+ST.stats.losses,
+      (ST.matches[0]?('Next/Last: vs '+ST.matches[0].vs):'Sin partidas')
+    ];
+    const pre=el('div','log'); pre.textContent=lines.join('\n'); p.appendChild(pre);
+    const copy=el('button','btn','Copiar al portapapeles');
+    copy.onclick=async()=>{
+      try{await navigator.clipboard.writeText(lines.join('\n'));alert('Copiado');}
+      catch(e){alert(lines.join('\n'));}
+    };
+    p.appendChild(copy);
+    p.appendChild(el('div','warn')).textContent='Para torneos oficiales usa el cliente y las reglas del organizador. Este OS no inyecta overlay en el juego.';
+  }
+
+  else if(ST.v==='status'){
+    const p=panel();
+    p.appendChild(el('h2',null,'Estado honesto'));
+    [
+      ['Shell E-Sports local','ok'],
+      ['Roster + stats + timer','ok'],
+      ['Torneos demo offline','ok'],
+      ['Overlay texto / clipboard','ok'],
+      ['Matchmaking online real','api'],
+      ['Anti-cheat / kernel OS','— no'],
+      ['Reemplazo Windows/Android','— no']
+    ].forEach(([a,k])=>{
+      const i=el('div','item'); i.appendChild(el('strong',null,a));
+      i.appendChild(el('span','tag '+(k==='ok'?'ok':k==='api'?'api':'sim'),k)); p.appendChild(i);
+    });
+    p.appendChild(el('div','log')).textContent=ST.log.slice(0,10).join('\n')||'Sin eventos';
+  }
+}
+
+$('dock').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;ST.v=b.dataset.v;render();};
+load();
+render();
+setInterval(()=>{
+  const c=$('clk');
+  if(c)c.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+},1000);
+</script>
+</body>
+</html>
