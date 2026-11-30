@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#061018">
+<title>MN24 Mobility Network v1.1</title>
+<style>
+:root{--bg:#061018;--p:#0c1a24;--line:#1e3a4a;--c:#22d3ee;--g:#4ade80;--m:#64748b;--t:#e2e8f0;--w:#fbbf24;--r:#f87171;--pu:#a78bfa}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--t);font:13px/1.4 system-ui,sans-serif;overflow:hidden}
+.app{display:flex;flex-direction:column;height:100%;max-width:540px;margin:0 auto}
+.hdr{padding:11px 14px;background:linear-gradient(160deg,#0a2233,#061018 70%);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;font-size:13px}.brand span{color:var(--c)}.brand small{display:block;font-size:9px;color:var(--m);font-weight:500}
+.badge{font-size:9px;padding:3px 8px;border-radius:999px;border:1px solid var(--w);color:var(--w)}
+.dock{display:flex;gap:2px;overflow-x:auto;padding:6px 8px;border-bottom:1px solid var(--line);background:#08141c}
+.dock button{flex:0 0 auto;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--p);color:var(--t);font-size:10px;font-weight:700}
+.dock button.on{border-color:var(--c);color:var(--c);background:#0a2433}
+main{flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch}
+.panel{background:var(--p);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+h1{margin:0 0 6px;font-size:18px}h2{margin:0 0 8px;font-size:14px;color:var(--c)}
+.muted{color:var(--m);font-size:11px;line-height:1.45}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.card{background:#050d14;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.card:active{border-color:var(--c)}
+.card strong{display:block;font-size:12px}.card .sub{font-size:10px;color:var(--m);margin-top:4px}
+button.btn{width:100%;padding:12px;border:0;border-radius:10px;font-weight:800;margin:4px 0;background:linear-gradient(135deg,#22d3ee,#0284c7);color:#031016}
+button.btn.sec{background:#132a38;border:1px solid var(--line);color:var(--t);font-weight:600}
+button.btn.ok{background:linear-gradient(135deg,#4ade80,#16a34a);color:#031016}
+.row{display:flex;gap:6px}.row .btn{flex:1}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
+.item:last-child{border-bottom:0}
+.tag{font-size:9px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);color:var(--m)}
+.tag.ok{border-color:var(--g);color:var(--g)}.tag.sim{border-color:var(--w);color:var(--w)}.tag.api{border-color:var(--pu);color:var(--pu)}
+.metric{text-align:center;background:#050d14;border:1px solid var(--line);border-radius:12px;padding:10px}
+.metric strong{display:block;font-size:15px;color:var(--c)}.metric span{font-size:9px;color:var(--m)}
+.veh{display:flex;gap:10px;align-items:center;padding:10px;background:#050d14;border:1px solid var(--line);border-radius:12px;margin:6px 0}
+.veh .ico{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#0e7490,#164e63);display:flex;align-items:center;justify-content:center;font-size:18px}
+.chat{max-height:160px;overflow:auto;background:#050d14;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+.bubble{margin:6px 0;padding:8px 10px;border-radius:10px;font-size:12px;max-width:90%}
+.bubble.user{background:#0e3a4a;margin-left:auto}.bubble.ai{background:#132a38;border:1px solid var(--line)}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#050d14;color:var(--t);margin:4px 0}
+.warn{font-size:10px;color:#fde68a;background:#1c1408;border:1px solid #a16207;border-radius:8px;padding:8px;line-height:1.4;margin:8px 0}
+.code{font-size:10px;font-family:ui-monospace,monospace;background:#050d14;border:1px solid var(--line);border-radius:8px;padding:8px;overflow:auto;color:#94a3b8;white-space:pre-wrap}
+.log{font-size:10px;background:#050d14;border:1px solid var(--line);border-radius:8px;padding:8px;max-height:80px;overflow:auto;color:#94a3b8;white-space:pre-wrap}
+footer{font-size:9px;text-align:center;color:var(--m);padding:5px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <div class="brand"><span>MN24</span> MOBILITY <small>v1.1 · asset-light · demo local</small></div>
+    <div class="badge">PROTOTIPO</div>
+  </div>
+  <div class="dock" id="dock">
+    <button class="on" data-v="home">Home</button>
+    <button data-v="rent">Rental</button>
+    <button data-v="delivery">Delivery</button>
+    <button data-v="driver">Driver</button>
+    <button data-v="school">Escuela</button>
+    <button data-v="fleet">Flota</button>
+    <button data-v="gps">GPS</button>
+    <button data-v="pay">Pagos</button>
+    <button data-v="ai">IA</button>
+    <button data-v="chat">Chat</button>
+    <button data-v="api">API</button>
+    <button data-v="status">Estado</button>
+  </div>
+  <main id="main"></main>
+  <footer>MN24 Mobility Network v1.1 · sin pagos ni telemetría de producción</footer>
+</div>
+<script>
+const KEY='mn24_mobility_v11';
+const VEHS=[
+  {id:1,name:'Sedán Compacto 2022',type:'auto',city:'San José',day:28,owner:'Ana R.',status:'available',use:['rent','driver']},
+  {id:2,name:'Pickup Work 2021',type:'pickup',city:'Heredia',day:45,owner:'Fleet CR',status:'available',use:['rent','delivery']},
+  {id:3,name:'SUV Familiar 2023',type:'suv',city:'Alajuela',day:55,owner:'Carlos M.',status:'booked',use:['rent']},
+  {id:4,name:'Moto Delivery 150',type:'moto',city:'San José',day:12,owner:'Delivery Pro',status:'available',use:['delivery']},
+  {id:5,name:'Van Carga Media',type:'van',city:'Cartago',day:60,owner:'LogiCR',status:'available',use:['delivery']},
+  {id:6,name:'Auto Escuela Dual',type:'auto',city:'San José',day:35,owner:'Escuela Central',status:'available',use:['school']}
+];
+const ST={
+  v:'home', role:'client',
+  bookings:[], payouts:[], ledger:[],
+  chat:[{role:'ai',text:'MN24 Mobility v1.1 — rental, delivery, driver, escuela, pagos demo y mapa de API.'}],
+  log:[], gpsOn:false, lat:9.9281, lng:-84.0907,
+  drivers:[{n:'Luis P.',lic:'B1',status:'verified_demo'}],
+  lessons:[]
+};
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(ST,s);if(!ST.chat)ST.chat=[];if(!ST.bookings)ST.bookings=[];if(!ST.ledger)ST.ledger=[];}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({role:ST.role,bookings:ST.bookings,payouts:ST.payouts,ledger:ST.ledger,lessons:ST.lessons}));}catch(e){}}
+function push(m){ST.log.unshift(new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+m);if(ST.log.length>40)ST.log.pop();}
+function ledger(type,amount,note){ST.ledger.unshift({id:Date.now(),type,amount,note,ts:new Date().toISOString()});}
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
+function priceDays(day,n){return Math.round(day*n*(n>=7?0.9:1));}
+
+function render(){
+  [...$('dock').children].forEach(b=>b.classList.toggle('on',b.dataset.v===ST.v));
+  const m=$('main'); m.innerHTML='';
+  const panel=()=>{const p=el('div','panel');m.appendChild(p);return p;};
+
+  if(ST.v==='home'){
+    const p=panel();
+    p.appendChild(el('h1',null,'Mobility Network'));
+    p.appendChild(el('p','muted','Marketplace asset-light · CR → LATAM → Global (roadmap)'));
+    const g=el('div','grid3');
+    [[VEHS.filter(v=>v.status==='available').length,'Disponibles'],[ST.bookings.length,'Reservas'],[ST.ledger.length,'Ledger']].forEach(([v,l])=>{
+      const d=el('div','metric'); d.innerHTML='<strong>'+v+'</strong><span>'+l+'</span>'; g.appendChild(d);
+    });
+    p.appendChild(g);
+    p.appendChild(el('p','muted','Rol: '+ST.role));
+    const roles=el('div','row');
+    ['client','owner','driver','admin'].forEach(r=>{
+      const b=el('button',r===ST.role?'btn ok':'btn sec',r); b.style.fontSize='11px';
+      b.onclick=()=>{ST.role=r;save();push('Rol '+r);render();}; roles.appendChild(b);
+    });
+    p.appendChild(roles);
+    const nav=el('div','grid');
+    [['🚗 Rental','rent'],['📦 Delivery','delivery'],['🧑‍✈️ Driver','driver'],['🎓 Escuela','school'],['🏢 Flota','fleet'],['💳 Pagos','pay']].forEach(([n,v])=>{
+      const c=el('div','card'); c.innerHTML='<strong>'+n+'</strong>'; c.onclick=()=>{ST.v=v;render();}; nav.appendChild(c);
+    });
+    p.appendChild(nav);
+    p.appendChild(el('div','warn')).textContent='Demo offline. API FastAPI, Stripe/SINPE, KYC e IoT = pendientes de implementación real.';
+  }
+
+  else if(ST.v==='rent'||ST.v==='delivery'||ST.v==='driver'){
+    const mode=ST.v;
+    const p=panel();
+    const titles={rent:'MN24 Rental',delivery:'MN24 Delivery',driver:'MN24 Driver'};
+    p.appendChild(el('h2',null,titles[mode]));
+    p.appendChild(el('p','muted','Filtrar · precio · reserva local'));
+    const days=document.createElement('select');
+    [1,2,3,7,14,30].forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d+' día(s)';days.appendChild(o);});
+    p.appendChild(days);
+    const list=el('div'); p.appendChild(list);
+    function draw(){
+      list.innerHTML='';
+      const n=+days.value;
+      VEHS.filter(v=>v.use.includes(mode)).forEach(v=>{
+        const box=el('div','veh');
+        const mid=document.createElement('div'); mid.style.flex='1';
+        const total=priceDays(v.day,n);
+        mid.innerHTML='<strong>'+v.name+'</strong><div class="sub">'+v.city+' · $'+v.day+'/día · total $'+total+'</div>';
+        const act=document.createElement('div');
+        act.appendChild(el('span','tag '+(v.status==='available'?'ok':'sim'),v.status));
+        if(v.status==='available'){
+          const b=el('button','btn ok','Reservar'); b.style.padding='8px'; b.style.marginTop='4px';
+          b.onclick=()=>{
+            ST.bookings.unshift({id:Date.now(),veh:v.name,mode,days:n,total,status:'confirmed_demo'});
+            ledger('payment',total,'rental '+v.name);
+            ledger('commission',Math.round(total*0.15),'platform 15%');
+            save(); push(mode+' reserva '+v.name); alert('Reserva demo OK'); render();
+          };
+          act.appendChild(b);
+        }
+        box.appendChild(el('div','ico',mode==='delivery'?'📦':mode==='driver'?'🧑‍✈️':'🚗'));
+        box.appendChild(mid); box.appendChild(act); list.appendChild(box);
+      });
+    }
+    days.onchange=draw; draw();
+  }
+
+  else if(ST.v==='school'){
+    const p=panel();
+    p.appendChild(el('h2',null,'Driving School'));
+    p.appendChild(el('p','muted','Instructores y lecciones (demo local)'));
+    const it=el('div','item'); it.innerHTML='<div><strong>Escuela Central SJ</strong><div class="muted">Instructor verificado demo</div></div>';
+    it.appendChild(el('span','tag sim','demo')); p.appendChild(it);
+    const book=el('button','btn','Agendar lección demo');
+    book.onclick=()=>{
+      ST.lessons.unshift({id:Date.now(),when:'Mañana 09:00',price:25});
+      ledger('payment',25,'driving lesson');
+      save(); push('Lección demo'); alert('Lección agendada (local)'); render();
+    };
+    p.appendChild(book);
+    ST.lessons.slice(0,5).forEach(l=>{
+      const x=el('div','item'); x.innerHTML='<span>'+l.when+'</span><span class="tag sim">$'+l.price+'</span>'; p.appendChild(x);
+    });
+  }
+
+  else if(ST.v==='fleet'){
+    const p=panel();
+    p.appendChild(el('h2',null,'Fleet Marketplace'));
+    VEHS.forEach(v=>{
+      const it=el('div','item');
+      it.innerHTML='<div><strong>'+v.name+'</strong><div class="muted">'+v.owner+' · '+v.use.join(', ')+'</div></div>';
+      it.appendChild(el('span','tag '+(v.status==='available'?'ok':'sim'),v.status)); p.appendChild(it);
+    });
+    const name=document.createElement('input'); name.placeholder='Nuevo listing';
+    const add=el('button','btn sec','Publicar');
+    add.onclick=()=>{if(!name.value.trim())return;VEHS.unshift({id:Date.now(),name:name.value.trim(),type:'auto',city:'San José',day:30,owner:'Tú',status:'available',use:['rent']});push('Listing');name.value='';render();};
+    p.appendChild(name); p.appendChild(add);
+  }
+
+  else if(ST.v==='gps'){
+    const p=panel();
+    p.appendChild(el('h2',null,'GPS Intelligence'));
+    const coords=el('div','metric');
+    coords.innerHTML='<strong>'+(ST.gpsOn?ST.lat.toFixed(4)+', '+ST.lng.toFixed(4):'—')+'</strong><span>device GPS</span>';
+    p.appendChild(coords);
+    const btn=el('button','btn','Obtener ubicación');
+    btn.onclick=()=>{
+      if(!navigator.geolocation){alert('N/A');return;}
+      navigator.geolocation.getCurrentPosition(pos=>{ST.lat=pos.coords.latitude;ST.lng=pos.coords.longitude;ST.gpsOn=true;push('GPS');render();},e=>alert(e.message),{enableHighAccuracy:true,timeout:12000});
+    };
+    p.appendChild(btn);
+    const w=el('button','btn sec','Waze deep link');
+    w.onclick=()=>window.open('https://waze.com/ul?ll='+encodeURIComponent(ST.lat+','+ST.lng)+'&navigate=yes','_blank');
+    p.appendChild(w);
+    p.appendChild(el('div','warn')).textContent='Geocercas / mileage / health IoT requieren backend + dispositivos — no en este APK.';
+  }
+
+  else if(ST.v==='pay'){
+    const p=panel();
+    p.appendChild(el('h2',null,'Payment Orchestrator'));
+    p.appendChild(el('p','muted','Ledger local · refleja diseño API (sin gateways reales)'));
+    const vol=ST.ledger.filter(x=>x.type==='payment').reduce((s,x)=>s+x.amount,0);
+    const com=ST.ledger.filter(x=>x.type==='commission').reduce((s,x)=>s+x.amount,0);
+    const g=el('div','grid3');
+    [[vol,'Ingresos $'],[com,'Comisión'],[ST.ledger.length,'Asientos']].forEach(([v,l])=>{
+      const d=el('div','metric'); d.innerHTML='<strong>'+v+'</strong><span>'+l+'</span>'; g.appendChild(d);
+    });
+    p.appendChild(g);
+    const po=el('button','btn sec','Simular payout dueño');
+    po.onclick=()=>{
+      const net=Math.max(0,vol-com);
+      if(net<=0){alert('Sin saldo');return;}
+      ledger('payout',net,'owner payout demo');
+      ST.payouts.unshift({id:Date.now(),amount:net});
+      save(); push('Payout $'+net); render();
+    };
+    p.appendChild(po);
+    ST.ledger.slice(0,8).forEach(e=>{
+      const it=el('div','item');
+      it.innerHTML='<span>'+e.type+' · '+e.note+'</span><strong>$'+e.amount+'</strong>'; p.appendChild(it);
+    });
+    p.appendChild(el('div','warn')).textContent='POST /api/v1/payments etc. requieren FastAPI + proveedor autorizado.';
+  }
+
+  else if(ST.v==='ai'){
+    const p=panel();
+    p.appendChild(el('h2',null,'Mobility AI'));
+    [['Demanda','Alta SJ fin de semana'],['Precio dinámico','+12% demo'],['Fraude','0 alertas locales']].forEach(([k,v])=>{
+      const it=el('div','item'); it.innerHTML='<strong>'+k+'</strong><span class="muted">'+v+'</span>'; p.appendChild(it);
+    });
+    const rec=el('button','btn','Recomendar vehículo');
+    rec.onclick=()=>{const a=VEHS.filter(v=>v.status==='available');const pck=a[Math.random()*a.length|0]||VEHS[0];alert(pck.name+'\n$'+pck.day+'/día');};
+    p.appendChild(rec);
+  }
+
+  else if(ST.v==='chat'){
+    const p=panel();
+    p.appendChild(el('h2',null,'AI Chat'));
+    const box=el('div','chat');
+    ST.chat.forEach(msg=>box.appendChild(el('div','bubble '+(msg.role==='user'?'user':'ai'),msg.text)));
+    p.appendChild(box);
+    const inp=document.createElement('input'); inp.placeholder='Pregunta…';
+    const send=el('button','btn','Enviar');
+    send.onclick=()=>{
+      const t=inp.value.trim(); if(!t)return;
+      ST.chat.push({role:'user',text:t});
+      let r='Módulos: Rental, Delivery, Driver, Escuela, Flota, GPS, Pagos, API.';
+      const l=t.toLowerCase();
+      if(l.includes('pago'))r='Pagos: ledger local. Gateways reales = fase FastAPI.';
+      else if(l.includes('api'))r='Ver pestaña API para endpoints propuestos.';
+      else if(l.includes('gps'))r='GPS del teléfono + Waze. Flota IoT pendiente.';
+      ST.chat.push({role:'ai',text:r}); inp.value=''; render();
+    };
+    p.appendChild(inp); p.appendChild(send);
+  }
+
+  else if(ST.v==='api'){
+    const p=panel();
+    p.appendChild(el('h2',null,'API map (propuesto)'));
+    p.appendChild(el('div','code')).textContent=
+`POST /api/v1/payments
+POST /api/v1/payments/refunds
+GET  /api/v1/payments/{id}
+POST /api/v1/payouts
+POST /api/v1/partners
+POST /api/v1/connectors
+POST /api/v1/connectors/{id}/validate
+GET  /api/v1/finance/reconciliation`;
+    p.appendChild(el('p','muted','Orchestrator → Gateways · Subscriptions · Rental · Partner payout · Ledger/Audit'));
+    p.appendChild(el('div','warn')).textContent='Contratos con Uber/DiDi/Rappi u otros requieren acuerdos legales; no se simula scraping ni uso no autorizado de sus marcas en producción.';
+  }
+
+  else if(ST.v==='status'){
+    const p=panel();
+    p.appendChild(el('h2',null,'Estado v1.1'));
+    [
+      ['UI 12-áreas (subset)','ok'],['Reservas + ledger local','ok'],['Roles RBAC UI','ok'],
+      ['GPS device + Waze','ok'],['Delivery/Driver/School filters','ok'],
+      ['FastAPI + Postgres + PostGIS','api'],['Stripe/SINPE real','api'],
+      ['KYC / licencias','api'],['IoT telematics','api'],['Connectors Uber/etc.','api']
+    ].forEach(([a,k])=>{
+      const i=el('div','item'); i.appendChild(el('strong',null,a)); i.appendChild(el('span','tag '+k,k)); p.appendChild(i);
+    });
+    p.appendChild(el('div','log')).textContent=ST.log.slice(0,10).join('\n')||'—';
+  }
+}
+$('dock').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;ST.v=b.dataset.v;render();};
+load(); render();
+</script>
+</body>
+</html>

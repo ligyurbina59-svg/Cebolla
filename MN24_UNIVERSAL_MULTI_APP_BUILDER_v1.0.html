@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050816">
+<title>MN24 Universal · Multi App Builder</title>
+<style>
+:root{--bg:#050816;--p:#0d1224;--line:#1e2a4a;--c:#818cf8;--g:#34d399;--m:#64748b;--t:#e2e8f0;--w:#fbbf24;--pu:#c084fc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--t);font:13px/1.4 system-ui,sans-serif;overflow:hidden}
+.app{display:flex;flex-direction:column;height:100%;max-width:560px;margin:0 auto}
+.hdr{padding:12px 14px;background:linear-gradient(160deg,#151b3a,#050816 75%);border-bottom:1px solid var(--line)}
+.brand{font-weight:900;font-size:14px}.brand span{color:var(--c)}
+.brand small{display:block;font-size:9px;color:var(--m);font-weight:500;margin-top:2px}
+.dock{display:flex;gap:2px;overflow-x:auto;padding:6px 8px;border-bottom:1px solid var(--line);background:#0a0f1c}
+.dock button{flex:0 0 auto;padding:8px 11px;border-radius:12px;border:1px solid var(--line);background:var(--p);color:var(--t);font-size:10px;font-weight:700}
+.dock button.on{border-color:var(--c);color:var(--c);background:#12183a}
+main{flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch}
+.panel{background:var(--p);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+h1{margin:0 0 6px;font-size:18px}h2{margin:0 0 8px;font-size:14px;color:var(--c)}
+.muted{color:var(--m);font-size:11px;line-height:1.45}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.card{background:#080c18;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.card:active{border-color:var(--c)}
+.card strong{display:block;font-size:12px}.card .sub{font-size:10px;color:var(--m);margin-top:4px}
+button.btn{width:100%;padding:12px;border:0;border-radius:10px;font-weight:800;margin:4px 0;background:linear-gradient(135deg,#818cf8,#6366f1);color:#fff}
+button.btn.sec{background:#151b33;border:1px solid var(--line);color:var(--t);font-weight:600}
+button.btn.ok{background:linear-gradient(135deg,#34d399,#059669);color:#052e1a}
+.row{display:flex;gap:6px}.row .btn{flex:1}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
+.item:last-child{border-bottom:0}
+.tag{font-size:9px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);color:var(--m)}
+.tag.ok{border-color:var(--g);color:var(--g)}.tag.sim{border-color:var(--w);color:var(--w)}.tag.api{border-color:var(--pu);color:var(--pu)}
+.metric{text-align:center;background:#080c18;border:1px solid var(--line);border-radius:12px;padding:10px}
+.metric strong{display:block;font-size:16px;color:var(--c)}.metric span{font-size:9px;color:var(--m)}
+.chat{max-height:170px;overflow:auto;background:#080c18;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+.bubble{margin:6px 0;padding:8px 10px;border-radius:10px;font-size:12px;max-width:92%}
+.bubble.user{background:#1e1b4b;margin-left:auto}.bubble.ai{background:#12183a;border:1px solid var(--line)}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#080c18;color:var(--t);margin:4px 0}
+.warn{font-size:10px;color:#fde68a;background:#1c1408;border:1px solid #a16207;border-radius:8px;padding:8px;line-height:1.4;margin:8px 0}
+.code{font-size:10px;font-family:ui-monospace,monospace;background:#080c18;border:1px solid var(--line);border-radius:8px;padding:8px;color:#94a3b8;white-space:pre-wrap}
+.cycle{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.cycle span{font-size:9px;padding:4px 8px;border-radius:8px;background:#12183a;border:1px solid var(--line)}
+footer{font-size:9px;text-align:center;color:var(--m);padding:5px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <div class="brand"><span>MN24</span> UNIVERSAL
+      <small>Multi App Builder · OS shell · demo local</small>
+    </div>
+  </div>
+  <div class="dock" id="dock">
+    <button class="on" data-v="home">Home</button>
+    <button data-v="projects">Proyectos</button>
+    <button data-v="builder">Builder</button>
+    <button data-v="templates">Templates</button>
+    <button data-v="chat">AI Chat</button>
+    <button data-v="cycle">Ciclo</button>
+    <button data-v="api">API</button>
+    <button data-v="status">Estado</button>
+  </div>
+  <main id="main"></main>
+  <footer>MN24 Universal Multi App Builder · no despliega a stores ni compila nativo real</footer>
+</div>
+<script>
+const KEY='mn24_universal_builder_v1';
+const DEFAULT_PROJECTS=[
+  {id:'mobility',name:'MN24 Mobility Network',type:'marketplace',status:'prototype',ver:'1.1',note:'Alquiler asset-light'},
+  {id:'saga',name:'Marca de Ceniza',type:'game',status:'playable',ver:'1.0',note:'Saga fantasia oscura'},
+  {id:'esports',name:'E-Sports OS',type:'shell',status:'prototype',ver:'1.0',note:'Hub competitivo'},
+  {id:'builder',name:'Universal Builder',type:'platform',status:'this',ver:'1.0',note:'Este APK'}
+];
+const TEMPLATES=[
+  {id:'pwa',name:'PWA Shell',desc:'HTML+JS offline'},
+  {id:'market',name:'Marketplace',desc:'Listings + carrito demo'},
+  {id:'chat',name:'Chat AI',desc:'Asistente local'},
+  {id:'rpg',name:'RPG capitulos',desc:'Mapa + combate'},
+  {id:'gps',name:'GPS + links',desc:'Geoloc + deep links'}
+];
+const ST={v:'home',projects:[],chat:[{role:'ai',text:'Builder demo. Describe una app y registro un proyecto local.'}],log:[],draft:''};
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');ST.projects=s.projects&&s.projects.length?s.projects:DEFAULT_PROJECTS.map(p=>({...p}));if(s.chat)ST.chat=s.chat;}catch(e){ST.projects=DEFAULT_PROJECTS.map(p=>({...p}));}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({projects:ST.projects,chat:ST.chat.slice(-30)}));}catch(e){}}
+function push(m){ST.log.unshift(new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+m);if(ST.log.length>30)ST.log.pop();}
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
+function render(){
+  [...$('dock').children].forEach(b=>b.classList.toggle('on',b.dataset.v===ST.v));
+  const m=$('main'); m.innerHTML='';
+  const panel=()=>{const p=el('div','panel');m.appendChild(p);return p;};
+  if(ST.v==='home'){
+    const p=panel();
+    p.appendChild(el('h1',null,'Multi App Builder'));
+    p.appendChild(el('p','muted','Crear, listar y gestionar prototipos Web/APK. Ciclo Idea a Deploy (manual).'));
+    const g=el('div','grid3');
+    [[ST.projects.length,'Proyectos'],[TEMPLATES.length,'Templates'],['Local','Memoria']].forEach(([v,l])=>{const d=el('div','metric');d.innerHTML='<strong>'+v+'</strong><span>'+l+'</span>';g.appendChild(d);});
+    p.appendChild(g);
+    const nav=el('div','grid');
+    [['Proyectos','projects'],['Builder','builder'],['Templates','templates'],['AI Chat','chat']].forEach(([n,v])=>{const c=el('div','card');c.innerHTML='<strong>'+n+'</strong>';c.onclick=()=>{ST.v=v;render();};nav.appendChild(c);});
+    p.appendChild(nav);
+    p.appendChild(el('div','warn')).textContent='No genera APK de Play Store ni ejecuta FastAPI. Cada build es registro local + guia.';
+  } else if(ST.v==='projects'){
+    const p=panel(); p.appendChild(el('h2',null,'Proyectos'));
+    ST.projects.forEach(pr=>{const it=el('div','item');it.innerHTML='<div><strong>'+pr.name+'</strong><div class="muted">'+pr.type+' · v'+pr.ver+' · '+pr.note+'</div></div>';it.appendChild(el('span','tag '+(pr.status==='playable'||pr.status==='this'?'ok':'sim'),pr.status));p.appendChild(it);});
+    const name=document.createElement('input'); name.placeholder='Nombre nuevo proyecto';
+    const type=document.createElement('select');
+    ['app','marketplace','game','saas','chat'].forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;type.appendChild(o);});
+    const add=el('button','btn ok','Anadir proyecto');
+    add.onclick=()=>{if(!name.value.trim())return;ST.projects.unshift({id:'p'+Date.now(),name:name.value.trim(),type:type.value,status:'draft',ver:'0.1',note:'Creado en builder'});save();push('Proyecto '+name.value);name.value='';render();};
+    p.appendChild(name); p.appendChild(type); p.appendChild(add);
+  } else if(ST.v==='builder'){
+    const p=panel(); p.appendChild(el('h2',null,'AI App Builder'));
+    p.appendChild(el('p','muted','Describe la app. Se crea proyecto + checklist (no codigo nativo completo).'));
+    const ta=document.createElement('textarea'); ta.rows=4; ta.placeholder='Ej: App de alquiler de scooters en San Jose con GPS…'; ta.value=ST.draft||'';
+    const go=el('button','btn','Generar proyecto local');
+    go.onclick=()=>{const t=ta.value.trim();if(!t)return;ST.draft=t;const short=t.slice(0,40)+(t.length>40?'…':'');ST.projects.unshift({id:'gen'+Date.now(),name:short,type:'app',status:'draft',ver:'0.1',note:t.slice(0,80)});save();push('Build '+short);alert('Proyecto registrado.\\n\\nSiguiente (manual):\\n1 UI HTML\\n2 FastAPI\\n3 Postgres\\n4 Tests\\n5 APK WebView');ST.v='projects';render();};
+    p.appendChild(ta); p.appendChild(go);
+    p.appendChild(el('div','code')).textContent='IDEA → SPEC → ARCH → DESIGN → BUILD → TEST → SECURITY → DEPLOY';
+  } else if(ST.v==='templates'){
+    const p=panel(); p.appendChild(el('h2',null,'Template Marketplace'));
+    TEMPLATES.forEach(t=>{const c=el('div','card');c.innerHTML='<strong>'+t.name+'</strong><div class="sub">'+t.desc+'</div>';c.onclick=()=>{ST.projects.unshift({id:'tpl'+Date.now(),name:t.name+' copy',type:'template',status:'draft',ver:'0.1',note:t.desc});save();push('Template '+t.name);alert('Plantilla anadida');render();};p.appendChild(c);});
+  } else if(ST.v==='chat'){
+    const p=panel(); p.appendChild(el('h2',null,'AI Chat'));
+    const box=el('div','chat'); ST.chat.forEach(msg=>box.appendChild(el('div','bubble '+(msg.role==='user'?'user':'ai'),msg.text))); p.appendChild(box);
+    const inp=document.createElement('input'); inp.placeholder='Instruccion…';
+    const send=el('button','btn','Enviar');
+    send.onclick=()=>{const t=inp.value.trim();if(!t)return;ST.chat.push({role:'user',text:t});let r='Usa Builder para registrar el proyecto. Mobility y Saga son APK aparte.';const l=t.toLowerCase();if(l.includes('mobility'))r='Mobility Network v1.1: rental, delivery, driver, escuela, ledger.';else if(l.includes('apk'))r='Este shell no firma APK de produccion. Flujo: HTML → WebView → Gradle en tu PC.';else if(l.includes('pago'))r='Pagos: orchestrator + proveedor con KYC. Demo solo ledger.';ST.chat.push({role:'ai',text:r});save();inp.value='';render();};
+    p.appendChild(inp); p.appendChild(send);
+  } else if(ST.v==='cycle'){
+    const p=panel(); p.appendChild(el('h2',null,'Ciclo de desarrollo'));
+    const cyc=el('div','cycle');
+    ['IDEA','RESEARCH','SPEC','ARCH','DESIGN','BUILD','TEST','SECURITY','OPTIMIZE','DEPLOY','MONITOR','IMPROVE'].forEach(s=>cyc.appendChild(el('span',null,s)));
+    p.appendChild(cyc);
+    p.appendChild(el('p','muted','Aprobacion humana antes de deploy externo y pagos.'));
+  } else if(ST.v==='api'){
+    const p=panel(); p.appendChild(el('h2',null,'Mapa API (propuesto)'));
+    p.appendChild(el('div','code')).textContent='CORE → LOOP → CONNECTOR\\nPOST /api/v1/payments\\nPOST /api/v1/payouts\\nPOST /api/v1/connectors/{id}/validate\\nGET /api/v1/finance/reconciliation';
+    p.appendChild(el('div','warn')).textContent='Conectores a terceros solo con acuerdo legal.';
+  } else if(ST.v==='status'){
+    const p=panel(); p.appendChild(el('h2',null,'Estado honesto'));
+    [['Catalogo proyectos local','ok'],['Builder texto → draft','ok'],['Templates demo','ok'],['Chat heuristico','ok'],['Ciclo documentado','ok'],['Compilacion APK produccion','api'],['Multi-model cloud AI','api'],['FastAPI en device','api'],['Deploy stores','api']].forEach(([a,k])=>{const i=el('div','item');i.appendChild(el('strong',null,a));i.appendChild(el('span','tag '+k,k));p.appendChild(i);});
+    p.appendChild(el('div','code')).textContent=ST.log.slice(0,8).join('\\n')||'Sin eventos';
+  }
+}
+$('dock').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;ST.v=b.dataset.v;render();};
+load(); render();
+</script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0c0a09">
+<title>SAGA · Marca de Ceniza</title>
+<style>
+:root{--bg:#0c0a09;--p:#1c1917;--line:#44403c;--gold:#eab308;--blood:#dc2626;--mist:#a8a29e;--t:#fafaf9;--m:#a8a29e;--ok:#4ade80;--ice:#38bdf8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--t);font:13px/1.45 system-ui,sans-serif;overflow:hidden}
+.app{display:flex;flex-direction:column;height:100%;max-width:480px;margin:0 auto}
+.hdr{padding:10px 12px;background:linear-gradient(180deg,#292524,#0c0a09);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;letter-spacing:1px;font-size:12px;color:var(--gold)}
+.brand span{color:var(--mist)}
+.stat{font-size:10px;color:var(--m)}
+main{flex:1;overflow-y:auto;padding:10px;-webkit-overflow-scrolling:touch}
+.panel{background:var(--p);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:8px}
+h1{margin:0 0 6px;font-size:20px;color:var(--gold);text-align:center}
+h2{margin:0 0 8px;font-size:14px;color:var(--gold)}
+.muted{color:var(--m);font-size:11px;line-height:1.45}
+.story{font-size:13px;line-height:1.55;margin:8px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:#0c0a09;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;cursor:pointer}
+.card:active{border-color:var(--gold);transform:scale(.98)}
+.card strong{display:block;font-size:12px;color:var(--gold)}
+.card .sub{font-size:10px;color:var(--m);margin-top:4px}
+.card.lock{opacity:.45;pointer-events:none}
+button.btn{width:100%;padding:12px;border:0;border-radius:10px;font-weight:800;margin:4px 0;background:linear-gradient(135deg,#a16207,#854d0e);color:#fff}
+button.btn.sec{background:#292524;border:1px solid var(--line);color:var(--t);font-weight:600}
+button.btn.ok{background:linear-gradient(135deg,#4ade80,#166534);color:#052e16}
+button.btn.blood{background:linear-gradient(135deg,#dc2626,#7f1d1d);color:#fff}
+button.btn.ice{background:linear-gradient(135deg,#38bdf8,#075985);color:#fff}
+.row{display:flex;gap:6px}.row .btn{flex:1}
+.bar{height:10px;background:#292524;border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#dc2626,#f87171)}
+.bar.xp i{background:linear-gradient(90deg,#eab308,#facc15)}
+.enemy{text-align:center;padding:12px;background:#1c0a0a;border:1px solid #7f1d1d;border-radius:12px;margin:8px 0}
+.enemy .name{font-size:16px;font-weight:900;color:#fca5a5}
+.log{font-size:11px;background:#0c0a09;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:100px;overflow:auto;white-space:pre-wrap;color:#d6d3d1}
+.chip{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:10px;margin:2px;background:#0c0a09}
+.chip.on{border-color:var(--gold);color:var(--gold)}
+.ch{border-left:3px solid var(--gold);padding:8px 10px;margin:8px 0;background:#0c0a09;border-radius:0 10px 10px 0}
+.title{text-align:center;padding:18px 8px}
+.title .rune{font-size:32px;margin:8px 0;letter-spacing:6px;color:var(--gold)}
+footer{font-size:9px;text-align:center;color:var(--m);padding:6px;border-top:1px solid var(--line)}
+.warn{font-size:10px;color:#fde68a;background:#1c1408;border:1px solid #a16207;border-radius:8px;padding:8px;line-height:1.4;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <div class="brand">SAGA <span>· CENIZA</span></div>
+    <div class="stat" id="hud">—</div>
+  </div>
+  <main id="main"></main>
+  <footer>Marca de Ceniza · saga original MN24 · no afiliada a otras franquicias</footer>
+</div>
+<script>
+const KEY='mn24_ashen_saga_v1';
+// Original dark-fantasy saga — not based on any copyrighted trilogy
+const CHAPTERS=[
+  {id:0,title:'Libro I · El Contrato del Páramo',blurb:'Un pueblo paga por un mal que nadie quiere nombrar.',loc:'moor'},
+  {id:1,title:'Libro II · Dientes en la Niebla',blurb:'La bestia no caza por hambre. Caza por memoria.',loc:'mist'},
+  {id:2,title:'Libro III · La Corte de Hueso',blurb:'Nobles y juramentos. El acero no basta.',loc:'court'},
+  {id:3,title:'Libro IV · Marca de Ceniza',blurb:'El final de la senda. Elige qué queda en pie.',loc:'ash',final:1}
+];
+const LOCS={
+  moor:{n:'Páramo de Sal',d:'Viento salado. Cruces torcidas. El contrato espera.',ex:['village','bog']},
+  village:{n:'Aldea de los Tres Pozos',d:'Cierran las puertas al anochecer. Con razón.',ex:['moor','mist']},
+  bog:{n:'Tremedal Negro',d:'Algo respira bajo la turba.',ex:['moor','mist'],enemy:'bogling'},
+  mist:{n:'Bosque en Niebla',d:'Las sendas se mueven cuando no miras.',ex:['village','bog','ruin'],enemy:'wraith'},
+  ruin:{n:'Ruinas del Juramento',d:'Piedras con nombres borrados.',ex:['mist','court'],enemy:'oathbound'},
+  court:{n:'Corte de Hueso',d:'Sonrisas y veneno en copas de plata.',ex:['ruin','ash'],enemy:'duelist'},
+  ash:{n:'Campo de Ceniza',d:'Aquí termina la saga… o empieza otra.',ex:['court'],final:1,enemy:'ashlord'}
+};
+const FOES={
+  bogling:{n:'Bestia del Tremedal',hp:36,atk:9},
+  wraith:{n:'Eco de Niebla',hp:48,atk:12},
+  oathbound:{n:'Guardián del Juramento',hp:55,atk:13},
+  duelist:{n:'Espada de la Corte',hp:60,atk:15},
+  ashlord:{n:'Señor de la Ceniza',hp:100,atk:18}
+};
+const ST={
+  screen:'title', chapter:0, unlocked:1,
+  hp:100, hpMax:100, silver:15, marks:0,
+  loc:'moor', log:[], battle:null, choices:{},
+  style:'hunter' // hunter | scholar | blade
+};
+function load(){try{Object.assign(ST,JSON.parse(localStorage.getItem(KEY)||'{}'));if(!ST.log)ST.log=[];if(!ST.choices)ST.choices={};}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({
+  chapter:ST.chapter,unlocked:ST.unlocked,hp:ST.hp,hpMax:ST.hpMax,silver:ST.silver,marks:ST.marks,
+  loc:ST.loc,log:ST.log.slice(-40),choices:ST.choices,style:ST.style
+}));}catch(e){}}
+function push(m){ST.log.push(m);if(ST.log.length>50)ST.log.shift();}
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
+function hud(){
+  const h=$('hud');
+  if(h)h.textContent='PV '+ST.hp+' · 🪙'+ST.silver+' · Marcas '+ST.marks+' · L'+(ST.chapter+1);
+}
+
+function startBattle(id){
+  const f=FOES[id]; if(!f)return;
+  ST.battle={id, hp:f.hp, max:f.hp, atk:f.atk, n:f.n};
+  ST.screen='battle'; render();
+}
+function hit(kind){
+  if(!ST.battle)return;
+  let dmg=kind==='heavy'?(12+Math.random()*10|0):(7+Math.random()*8|0);
+  if(ST.style==='blade'&&kind==='heavy')dmg=dmg+3|0;
+  if(ST.style==='scholar'&&kind!=='heavy')dmg=dmg+2|0;
+  ST.battle.hp-=dmg;
+  push((kind==='heavy'?'⚔ ':'· ')+dmg);
+  if(ST.battle.hp<=0){
+    const g=8+(ST.battle.max/5|0);
+    ST.silver+=g; ST.marks++;
+    push('Victoria +'+g+' plata');
+    if(ST.battle.id==='ashlord'){ST.screen='ending';ST.unlocked=Math.max(ST.unlocked,4);}
+    else {
+      if(ST.marks%2===0)ST.unlocked=Math.min(4,ST.unlocked+1);
+      ST.battle=null; ST.screen='loc';
+    }
+    save(); render(); return;
+  }
+  const ed=Math.max(1,ST.battle.atk-(Math.random()*4|0)-(ST.style==='hunter'?1:0));
+  ST.hp-=ed; push('💥 -'+ed);
+  if(ST.hp<=0){ST.hp=0;ST.battle=null;ST.screen='dead';save();render();return;}
+  save(); render();
+}
+
+function render(){
+  hud();
+  const m=$('main'); m.innerHTML='';
+
+  if(ST.screen==='title'){
+    const p=el('div','panel title');
+    p.innerHTML='<div class="rune">✦ ▣ ✦</div>';
+    p.appendChild(el('h1',null,'Marca de Ceniza'));
+    p.appendChild(el('p','muted','Saga de cuatro libros. Fantasía oscura original. Caza, contratos y decisiones.'));
+    p.appendChild(el('div','warn')).textContent='Obra original MN24. No está basada en trilogías ni sagas comerciales ajenas.';
+    const ng=el('button','btn','Nueva saga');
+    ng.onclick=()=>{
+      Object.assign(ST,{screen:'style',chapter:0,unlocked:1,hp:100,hpMax:100,silver:15,marks:0,loc:'moor',log:[],battle:null,choices:{}});
+      push('La senda se abre en el Páramo de Sal'); save(); render();
+    };
+    const cg=el('button','btn sec','Continuar');
+    cg.onclick=()=>{load();ST.screen=!ST.style||ST.hp<=0?(ST.hp<=0?'dead':'style'):'saga';render();};
+    p.appendChild(ng); p.appendChild(cg); m.appendChild(p); return;
+  }
+
+  if(ST.screen==='style'){
+    const p=el('div','panel');
+    p.appendChild(el('h2',null,'Oficio'));
+    const g=el('div','grid');
+    [
+      ['hunter','Cazador','Trampas y aguante'],
+      ['blade','Espada','Golpes fuertes'],
+      ['scholar','Erudito','Golpes precisos']
+    ].forEach(([id,n,s])=>{
+      const c=el('div','card');
+      c.innerHTML='<strong>'+n+'</strong><div class="sub">'+s+'</div>';
+      c.onclick=()=>{ST.style=id;push('Oficio: '+n);ST.screen='saga';save();render();};
+      g.appendChild(c);
+    });
+    p.appendChild(g); m.appendChild(p); return;
+  }
+
+  if(ST.screen==='dead'){
+    const p=el('div','panel');
+    p.appendChild(el('h2',null,'Caíste'));
+    p.appendChild(el('p','story','La ceniza no recuerda nombres. Solo deudas.'));
+    const b=el('button','btn','Volver al título'); b.onclick=()=>{ST.screen='title';render();};
+    p.appendChild(b); m.appendChild(p); return;
+  }
+
+  if(ST.screen==='ending'){
+    const p=el('div','panel');
+    p.appendChild(el('h1',null,'Marca de Ceniza'));
+    const path=ST.choices.mercy?'Dejaste vivir lo que otros habrían ejecutado. La marca arde más despacio.':'Cortaste el nudo. La marca se apaga en silencio.';
+    p.appendChild(el('p','story','Has cerrado el Libro IV. '+path));
+    p.appendChild(el('p','muted','Marcas '+ST.marks+' · Plata '+ST.silver+' · Oficio '+ST.style));
+    const b=el('button','btn','Nueva saga'); b.onclick=()=>{ST.screen='title';render();};
+    p.appendChild(b); m.appendChild(p); return;
+  }
+
+  if(ST.screen==='battle'&&ST.battle){
+    const p=el('div','panel');
+    const e=ST.battle;
+    const box=el('div','enemy');
+    box.innerHTML='<div class="name">'+e.n+'</div><div class="bar"><i style="width:'+Math.max(0,100*e.hp/e.max)+'%"></i></div><div class="muted">'+Math.max(0,e.hp|0)+'/'+e.max+'</div>';
+    p.appendChild(box);
+    p.appendChild(el('div','log')).textContent=ST.log.slice(-8).join('\n');
+    const row=el('div','row');
+    const a=el('button','btn blood','Atacar'); a.onclick=()=>hit('light');
+    const h=el('button','btn','Golpe fuerte'); h.onclick=()=>hit('heavy');
+    row.appendChild(a); row.appendChild(h); p.appendChild(row);
+    const f=el('button','btn sec','Huir'); f.onclick=()=>{ST.battle=null;ST.hp=Math.max(1,ST.hp-8);ST.screen='loc';save();render();};
+    p.appendChild(f); m.appendChild(p); return;
+  }
+
+  if(ST.screen==='saga'){
+    const p=el('div','panel');
+    p.appendChild(el('h2',null,'La Saga'));
+    p.appendChild(el('p','muted','Cuatro libros. Desbloquea con victorias (marcas).'));
+    CHAPTERS.forEach((ch,i)=>{
+      const locked=i>=ST.unlocked;
+      const c=el('div','card'+(locked?' lock':''));
+      c.innerHTML='<strong>'+ch.title+'</strong><div class="sub">'+(locked?'Bloqueado':ch.blurb)+'</div>';
+      if(!locked)c.onclick=()=>{
+        ST.chapter=i; ST.loc=ch.loc; ST.screen='loc';
+        push('Entras: '+ch.title); save(); render();
+      };
+      p.appendChild(c);
+    });
+    const home=el('button','btn sec','Título'); home.onclick=()=>{ST.screen='title';render();};
+    p.appendChild(home); m.appendChild(p); return;
+  }
+
+  // LOC
+  const loc=LOCS[ST.loc]||LOCS.moor;
+  const ch=CHAPTERS[ST.chapter]||CHAPTERS[0];
+  const p=el('div','panel');
+  p.appendChild(el('h2',null,loc.n));
+  const bar=el('div','bar'); bar.innerHTML='<i style="width:'+Math.max(0,100*ST.hp/ST.hpMax)+'%"></i>'; p.appendChild(bar);
+  p.appendChild(el('p','muted','🪙'+ST.silver+' · Marcas '+ST.marks+' · '+(ST.style||'')));
+  const box=el('div','ch'); box.innerHTML='<strong>'+ch.title+'</strong><div class="muted">'+ch.blurb+'</div>'; p.appendChild(box);
+  p.appendChild(el('p','story',loc.d));
+
+  if(loc.final){
+    const choice=el('button','btn ok','Mostrar clemencia');
+    const steel=el('button','btn blood','Acabar con el nudo');
+    choice.onclick=()=>{ST.choices.mercy=1;startBattle('ashlord');};
+    steel.onclick=()=>{ST.choices.mercy=0;startBattle('ashlord');};
+    p.appendChild(el('p','muted','Decisión final (afecta el epílogo)'));
+    p.appendChild(choice); p.appendChild(steel);
+  } else if(loc.enemy){
+    const hunt=el('button','btn blood','Investigar / combatir');
+    hunt.onclick=()=>startBattle(loc.enemy);
+    p.appendChild(hunt);
+  }
+
+  const g=el('div','grid');
+  (loc.ex||[]).forEach(id=>{
+    const L=LOCS[id]; if(!L)return;
+    const c=el('div','card');
+    c.innerHTML='<strong>'+L.n+'</strong><div class="sub">viajar</div>';
+    c.onclick=()=>{
+      ST.loc=id; push('→ '+L.n);
+      if(L.enemy && !L.final && Math.random()<0.35){startBattle(L.enemy);return;}
+      save(); render();
+    };
+    g.appendChild(c);
+  });
+  p.appendChild(g);
+
+  const row=el('div','row');
+  const rest=el('button','btn sec','Campamento');
+  rest.onclick=()=>{ST.hp=Math.min(ST.hpMax,ST.hp+22);if(ST.silver>=5){ST.silver-=2;}push('Descanso');save();render();};
+  const books=el('button','btn sec','Saga'); books.onclick=()=>{ST.screen='saga';render();};
+  row.appendChild(rest); row.appendChild(books); p.appendChild(row);
+  p.appendChild(el('div','log')).textContent=ST.log.slice(-6).join('\n')||'…';
+  m.appendChild(p);
+}
+
+load();
+render();
+</script>
+</body>
+</html>
